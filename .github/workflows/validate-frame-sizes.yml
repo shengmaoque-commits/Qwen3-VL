@@ -1,0 +1,34 @@
+name: Validate video frame sizes
+on:
+  push:
+    branches: [ci/video-frame-size-validation]
+  workflow_dispatch:
+jobs:
+  cpu-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install requests pillow numpy packaging
+      - name: Run native regression tests
+        env:
+          PYTHONPATH: qwen-vl-utils/src
+        run: python -m unittest discover -s qwen-vl-utils/tests -v
+      - name: Confirm tests detect the original behavior
+        env:
+          PYTHONPATH: qwen-vl-utils/src
+        shell: bash
+        run: |
+          git show HEAD~2:qwen-vl-utils/src/qwen_vl_utils/vision_process.py > qwen-vl-utils/src/qwen_vl_utils/vision_process.py
+          set +e
+          python -m unittest discover -s qwen-vl-utils/tests -v > baseline.log 2>&1
+          result=$?
+          set -e
+          cat baseline.log
+          test "$result" -ne 0
+          grep -q 'Ran 4 tests' baseline.log
+          grep -q 'stack expects each tensor to be equal size' baseline.log

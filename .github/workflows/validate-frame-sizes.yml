@@ -9,6 +9,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -23,7 +25,7 @@ jobs:
           PYTHONPATH: qwen-vl-utils/src
         shell: bash
         run: |
-          git show HEAD~2:qwen-vl-utils/src/qwen_vl_utils/vision_process.py > qwen-vl-utils/src/qwen_vl_utils/vision_process.py
+          git show 96588727e44c78b25ba03ea03b8e12f7e64fd0da:qwen-vl-utils/src/qwen_vl_utils/vision_process.py > qwen-vl-utils/src/qwen_vl_utils/vision_process.py
           set +e
           python -m unittest discover -s qwen-vl-utils/tests -v > baseline.log 2>&1
           result=$?
